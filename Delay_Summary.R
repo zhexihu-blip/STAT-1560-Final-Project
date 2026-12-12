@@ -173,7 +173,7 @@ clean_data <- clean_ripta_data(data)
 #' Filters based on driver.id, 
 #' and uses trip_id, route, and date if provided
 
-driver.id_delay <- function(data,
+driver_id_delay <- function(data,
                             driver.id,
                             trip_id = NULL,
                             route = NULL,
