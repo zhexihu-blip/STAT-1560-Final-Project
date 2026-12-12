@@ -169,6 +169,71 @@ calculate_stop_sequence_delays <- function(data, trip_id = NULL, route = NULL,
 clean_data <- clean_ripta_data(data)
 
 
+#' Determines summary delay for a driver
+#' Filters based on driver.id, 
+#' and uses trip_id, route, and date if provided
+
+driver_id_delay <- function(data,
+                            driver.id,
+                            trip_id = NULL,
+                            route = NULL,
+                            date = NULL) {
+  trip_data <- data
+
+  trip_data <- trip_data %>%
+    filter(
+      as.character(Driver.ID) == as.character(driver.id)
+    )
+
+  if (!is.null(trip_id)) {
+    trip_data <- trip_data %>%
+      filter(
+        as.character(Trip) == as.character(trip_id)
+      )
+  }
+
+  if (!is.null(route)) {
+    trip_data <- trip_data %>%
+      filter(
+        as.character(Route) == as.character(route)
+      )
+  }
+
+  if (!is.null(date)) {
+    date <- as.Date(date, format = “%m/%d/%Y”)
+
+    trip_data <- trip_data %>%
+      filter(Date == date)
+  }
+
+  # Calculate delay statistics for each group
+  result <- trip_data %>%
+    summarise(
+      average_delay = mean(
+        Delay.Min,
+        na.rm = TRUE
+      ),
+
+      median_delay = median(
+        Delay.Min,
+        na.rm = TRUE
+      ),
+
+      # Calculates total delay time
+      total_delay_min = sum(
+        pmax(Delay.Min, 0),
+        na.rm = TRUE
+      ),
+      .groups = "drop"
+    )
+  
+  return(result)
+}
+
+
+
+
+
 
 
 
