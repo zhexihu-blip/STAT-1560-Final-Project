@@ -154,8 +154,6 @@ estimate_delay_changes <- function(data, top_routes,
   return(delay_results)
 }
 
-estimate <- estimate_delay_changes(clean_data, y)
-
 
 
 
@@ -270,7 +268,7 @@ optimize_bus_schedule <- function(
       
       # Test cumulative buffers starting from zero
       candidates <- seq(
-        0,
+        previous_buffer,
         max_buffer,
         by = buffer_step
       )
