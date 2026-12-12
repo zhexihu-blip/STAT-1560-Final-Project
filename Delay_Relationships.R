@@ -202,7 +202,7 @@ check_delay_distributions <- function(data,
       shapiro_p = {
         x <- .data[[delay_col]]
         x <- x[!is.na(x)]
-        
+        # Requires at least 3 observation and 2 unique values
         if (length(x) < 3 ||
             length(unique(x)) < 2) {
           
@@ -210,7 +210,8 @@ check_delay_distributions <- function(data,
           
         } else {
           
-          
+          # If sample size greater than 5000,
+          # Pick 5000 random observations without replacement
           if (length(x) > 5000) {
             x <- sample(x, 5000)
           }
