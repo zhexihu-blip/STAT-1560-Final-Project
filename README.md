@@ -11,7 +11,7 @@ Simulation: Simulates bus delays using historical data and optimizes bus schedul
 
 On-Time Definition
 
-A bus is considered on time if it arrives between 1 minute early and 5 minutes late.
+A bus is considered on time if it arrives between 5 minute early and 5 minutes late.
 
 Workflow
 
