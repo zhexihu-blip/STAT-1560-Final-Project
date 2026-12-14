@@ -167,7 +167,7 @@ optimize_bus_schedule <- function(
     date_col = "Date",
     trip_col = "Trip",
     day_col = "Day.Of.Week",
-    early_limit = -1,
+    early_limit = -5,
     late_limit = 5,
     n_simulations = 200,
     buffer_step = 0.1,
@@ -354,9 +354,132 @@ optimize_bus_schedule <- function(
 
 
 
-tiny <- clean_data[clean_data$Route=="68" & clean_data$Direction=="Outbound", ]
+tiny <- clean_data[clean_data$Route== "1" & clean_data$Direction== "South", ]
 
 optimize <- optimize_bus_schedule(tiny)
+
+
+
+
+plot_otp_comparison <- function(
+    optimization_results,
+    output_folder = "simulation results comparison"
+) {
+  
+  required <- c(
+    "Route", "Direction", "Day", "Stop",
+    "historical_otp", "optimized_otp"
+  )
+  
+  if (!all(required %in% names(optimization_results))) {
+    stop("Missing required columns in optimization_results.")
+  }
+  
+  # Create folder
+  if (!dir.exists(output_folder)) {
+    dir.create(output_folder, recursive = TRUE)
+  }
+  
+  # Prepare data
+  plot_data <- optimization_results %>%
+    mutate(
+      Stop = as.numeric(as.character(Stop))
+    ) %>%
+    arrange(Route, Direction, Day, Stop) %>%
+    select(
+      Route, Direction, Day, Stop,
+      historical_otp, optimized_otp
+    ) %>%
+    tidyr::pivot_longer(
+      cols = c(historical_otp, optimized_otp),
+      names_to = "Schedule",
+      values_to = "OTP"
+    ) %>%
+    mutate(
+      Schedule = recode(
+        Schedule,
+        historical_otp = "Historical OTP",
+        optimized_otp = "Optimized Simulated OTP"
+      )
+    )
+  
+  # Create plot
+  otp_plot <- ggplot(
+    plot_data,
+    aes(
+      x = Stop,
+      y = OTP,
+      color = Schedule,
+      group = Schedule
+    )
+  ) +
+    geom_line(linewidth = 1) +
+    geom_point(size = 2) +
+    
+    facet_grid(
+      Route + Direction ~ Day
+    ) +
+    
+    scale_x_continuous(
+      breaks = sort(unique(plot_data$Stop))
+    ) +
+    
+    scale_y_continuous(
+      limits = c(0, 100),
+      breaks = seq(0, 100, 10)
+    ) +
+    
+    labs(
+      title = "Historical vs Optimized Simulated OTP",
+      x = "Stop Sequence",
+      y = "On-Time Performance (%)",
+      color = "Schedule"
+    ) +
+    annotate(
+      "text",
+      x = Inf,
+      y = -Inf,
+      label = paste(
+        "Stop sequences: 1 to",
+        max(plot_data$Stop, na.rm = TRUE)
+      ),
+      hjust = 1.1,
+      vjust = -2,
+      size = 3
+    ) +
+    
+    theme_minimal() +
+    
+    theme(
+      legend.position = "bottom",
+      strip.text = element_text(size = 8),
+      axis.text.x = element_blank(),
+      axis.ticks.x = element_blank()
+    )
+  
+  # Save plot
+  file_path <- file.path(
+    output_folder,
+    "historical_vs_simulated_otp.png"
+  )
+  
+  ggsave(
+    filename = file_path,
+    plot = otp_plot,
+    width = 16,
+    height = 12,
+    dpi = 300
+  )
+  
+  print(otp_plot)
+  
+  message("Plot saved to: ", file_path)
+  
+  return(otp_plot)
+}
+
+
+plot_otp_comparison(optimize)
 
 
 

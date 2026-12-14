@@ -6,8 +6,6 @@ source("Data_Cleaning.R")
 #' 
 trip_delay_summary <- function(data, trip_id, route, date = NULL) 
   {
-  
-  
   # Filter by trip ID
   trip_data <- data %>%
     filter(as.character(Trip) == as.character(trip_id))
@@ -48,10 +46,10 @@ trip_delay_summary <- function(data, trip_id, route, date = NULL)
         mean(Delay.Min > 5, na.rm = TRUE) * 100,
       
       percentage_early =
-        mean(Delay.Min < -1, na.rm = TRUE) * 100,
+        mean(Delay.Min < -5, na.rm = TRUE) * 100,
       
       percentage_on_time =
-        mean(Delay.Min<= 5 & Delay.Min >= -1, na.rm = TRUE) * 100
+        mean(Delay.Min<= 5 & Delay.Min >= -5, na.rm = TRUE) * 100
     )
   
   return(summary)
@@ -200,7 +198,7 @@ driver_id_delay <- function(data,
   }
 
   if (!is.null(date)) {
-    date <- as.Date(date, format = “%m/%d/%Y”)
+    date <- as.Date(date, format = "%m/%d/%Y")
 
     trip_data <- trip_data %>%
       filter(Date == date)
