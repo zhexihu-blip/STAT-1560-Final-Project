@@ -123,7 +123,6 @@ estimate_delay_changes <- function(data, top_routes,
           )
         }
       },
-      
       recovery_frequency = mean(
         recovery_amount > 0,
         na.rm = TRUE
@@ -153,6 +152,7 @@ estimate_delay_changes <- function(data, top_routes,
   
   return(delay_results)
 }
+
 
 
 
@@ -266,7 +266,7 @@ optimize_bus_schedule <- function(
       
       if (nrow(stop_data) == 0) next
       
-      # Test cumulative buffers starting from zero
+      # Test cumulative buffers starting from previous_buffer
       candidates <- seq(
         previous_buffer,
         max_buffer,
@@ -483,4 +483,5 @@ plot_otp_comparison(optimize)
 
 
 
+x <- estimate_delay_changes(clean_data, tiny)
 

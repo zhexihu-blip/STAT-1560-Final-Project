@@ -15,18 +15,18 @@ source("Delay_Summary.R")
 
 calculate_delay_relationship <- function(data, variable) {
   
-# Checks variable exists
+  # Checks variable exists
   if (!variable %in% names(data)) {
     stop("The variable '", variable, "' was not found in the dataset.")
   }
   
-# Filters out NA values
+  # Filters out NA values
   trip_data <- data %>%
     filter(
       !is.na(Delay.Min),
       !is.na(.data[[variable]])
     ) %>%
-# Calculate the average daily delays
+    # Calculate the average daily delays
     group_by(
       Date,
       Route,
@@ -45,13 +45,13 @@ calculate_delay_relationship <- function(data, variable) {
       # .x contains the observations for the current
       # route-and-direction combination
       current_data <- .x
-
+      
       # Checks that group has two or more variable categories
       if (nrow(current_data) < 2 ||
           n_distinct(current_data[[variable]]) < 2 ||
           n_distinct(current_data$average_delay) < 2)
-      
-      # Returns missing model if not enough data
+        
+        # Returns missing model if not enough data
       {
         return(tibble(
           r_squared = NA_real_,
@@ -61,21 +61,21 @@ calculate_delay_relationship <- function(data, variable) {
           num_groups = nrow(current_data)
         ))
       }
-
+      
       # Runs linear model
       model <- lm(
         average_delay ~ factor(x),
         data = current_data %>%
           mutate(x = .data[[variable]])
       )
-
+      
       # Model's summary statistics
       model_summary <- summary(model)
       
       r_squared <- model_summary$r.squared
       
       f_stat <- model_summary$fstatistic
-
+      
       # Upper-tail p-value
       p_value <- pf(
         f_stat[1],
@@ -83,7 +83,7 @@ calculate_delay_relationship <- function(data, variable) {
         f_stat[3],
         lower.tail = FALSE
       )
-
+      
       # Calculates the average delay for each category of the
       # selected variable
       group_summary <- current_data %>%
@@ -92,7 +92,7 @@ calculate_delay_relationship <- function(data, variable) {
           avg_delay = mean(average_delay),
           .groups = "drop"
         )
-
+      
       # Category with the highest average delay value
       worst_group <- group_summary %>%
         slice_max(
@@ -100,7 +100,7 @@ calculate_delay_relationship <- function(data, variable) {
           n = 1,
           with_ties = FALSE
         )
-
+      
       # Returns model results
       tibble(
         r_squared = r_squared,
@@ -108,19 +108,21 @@ calculate_delay_relationship <- function(data, variable) {
         highest_delay_group = as.character(
           worst_group[[variable]][1]
         ),
-        highest_average_delay = worst_group$avg_delay
+        highest_average_delay = worst_group$avg_delay,
+        num_groups = nrow(group_summary)
       )
       
     }) %>%
     ungroup()
-
+  
   # Return one model result for each route and direction
   return(results)
   
 }
+z <- calculate_delay_relationship(clean_data, "Stop.Sequence")
 
 
-#' Determines the 5 route-destination combination
+#' Determines the 5 route-destination combinations
 #' that selected variable can explain variation the most
 #'
 #' Returns the top combinations ranked by R-squared.
@@ -241,4 +243,4 @@ check_delay_distributions <- function(data,
   return(distribution_results)
 }
 
-
+y <- check_delay_distributions(clean_data)

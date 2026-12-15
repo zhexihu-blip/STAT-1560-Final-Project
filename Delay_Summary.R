@@ -138,7 +138,7 @@ calculate_stop_sequence_delays <- function(data, trip_id = NULL, route = NULL,
          route, and date.")
     }
     
-    result <- data %>%
+    result <- trip_data %>%
       group_by(Day.Of.Week) %>%
       summarise(
         number_of_observations = n(),
