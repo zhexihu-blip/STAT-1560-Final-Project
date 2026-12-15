@@ -5,7 +5,29 @@ library(ggplot2)
 library(dplyr)
 library(tidyr)
 
-
+#' Estimate Bus Delay Accumulation and Recovery
+#'
+#' Estimates how bus delays accumulate and recover between stops
+#' for selected routes and directions.
+#'
+#' @param data Cleaned RIPTA dataset containing bus arrival observations.
+#' @param top_routes Data frame identifying the routes and directions
+#'   to analyze. Must contain Route and Direction.
+#' @param delay_col Name of the column containing arrival delays in minutes.
+#'   Default is "Delay.Min".
+#' @param stop_col Name of the column identifying stop sequence.
+#'   Default is "Stop.Sequence".
+#' @param date_col Name of the date column. Default is "Date".
+#' @param day_col Name of the day-of-week column.
+#'   Default is "Day.Of.Week".
+#' @param trip_col Name of the column identifying individual trips.
+#'   Default is "Trip".
+#' @param quantile_level Quantile used to estimate accumulation and
+#'   recovery buffers. Default is 0.80.
+#'
+#' @return A data frame containing average accumulation, accumulation
+#'   buffers, accumulation frequency, average recovery, recovery buffers,
+#'   recovery frequency, and cumulative estimates by stop.
 estimate_delay_changes <- function(data, top_routes,
                                    delay_col = "Delay.Min",
                                    stop_col = "Stop.Sequence",
@@ -156,8 +178,32 @@ estimate_delay_changes <- function(data, top_routes,
 
 
 
-
-
+#' Optimize Bus Schedule
+#'
+#' Finds schedule buffers that improve bus on-time performance
+#' by evaluating simulated bus arrival delays.
+#'
+#' @param data Simulated bus trip data containing arrival delays.
+#' @param delay_col Name of the delay column. Default is "Delay.Min".
+#' @param stop_col Name of the stop sequence column.
+#'   Default is "Stop.Sequence".
+#' @param date_col Name of the date column. Default is "Date".
+#' @param trip_col Name of the trip identifier column. Default is "Trip".
+#' @param day_col Name of the day-of-week column.
+#'   Default is "Day.Of.Week".
+#' @param early_limit Maximum permitted early arrival threshold
+#'   in minutes. Default is -5.
+#' @param late_limit Maximum permitted late arrival threshold
+#'   in minutes. Default is 5.
+#' @param n_simulations Number of simulations used to evaluate
+#'   schedule adjustments. Default is 200.
+#' @param buffer_step Increment used when testing schedule buffers.
+#'   Default is 0.1 minutes and must be greater than zero.
+#' @param max_buffer Maximum allowable schedule buffer in minutes.
+#'   Default is 60.
+#'
+#' @return A data frame containing optimized schedule buffers
+#'   and resulting on-time performance estimates.
 
 
 optimize_bus_schedule <- function(
