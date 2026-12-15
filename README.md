@@ -180,8 +180,8 @@ We first established the research objective of understanding RIPTA bus delays an
 ### Individual Contributions
 
 
-- **[Rex]:** [Started the Delay_Summary.R, wrote the Simulation.R, Test.R, and the plot]
-- **[Tony]:** [Finished Delay_Summary.R, and wwrote the Delay_Relationships.R]
+- **Rex:** Started the Delay_Summary.R, wrote the Simulation.R, Test.R, and the plot
+- **Tony:** Finished Delay_Summary.R, and wwrote the Delay_Relationships.R
 
 ### Usage of AI:
 
